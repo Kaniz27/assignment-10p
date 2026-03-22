@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: plants
+    // Document ID: auto-generated
+    // Fields:
+    //   - id: string (required) - Unique identifier for the plant
+    //   - image: string (required, format: uri) - URL to the plant's image
+    //   - name: string (required) - Name of the plant
+    //   - category: string (required, enum: succulent, fern, flowering, tropical, bonsai, other) - Category of the plant
+    //   - description: string (required) - Description of the plant
+    //   - careLevel: string (required, enum: easy, moderate, difficult) - Care level required for the plant
+    //   - wateringFrequency: string (required) - How often the plant needs watering
+    //   - lastWateredDate: string (required, format: date) - Date the plant was last watered
+    //   - nextWateringDate: string (required, format: date) - Date the plant needs to be watered next
+    //   - healthStatus: string (required) - Current health status of the plant
+    //   - userEmail: string (required, format: email) - Email of the user who owns the plant
+    //   - userName: string (required) - Name of the user who owns the plant
+    //   - createdAt: number (required) - Timestamp when the plant record was created
+    //
+    // Collection: users
+    // Document ID: userId (Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required) - Firebase Auth UID
+    //   - displayName: string (required) - User's display name
+    //   - email: string (required, format: email) - User's email address
+    //   - photoURL: string (required, format: uri) - URL to the user's profile photo
+    //   - role: string (required, enum: user, admin) - User's role in the application
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function isPlantOwner() {
+      return isAuthenticated() && request.auth.token.email == resource.data.userEmail;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "kanizfatematuly40@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidPlant(data) {
+      return data.keys().hasAll(['name', 'category', 'image', 'userEmail', 'userName', 'createdAt']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.category in ['succulent', 'fern', 'flowering', 'tropical', 'bonsai', 'other'] &&
+             data.image is string && isValidUrl(data.image) &&
+             data.userEmail is string && isValidEmail(data.userEmail) &&
+             data.userName is string && data.userName.size() > 0 &&
+             data.createdAt is number;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role']) &&
+             data.uid is string && data.uid == request.auth.uid &&
+             data.displayName is string && data.displayName.size() > 0 &&
+             data.email is string && isValidEmail(data.email) &&
+             data.role in ['user', 'admin'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == 'user' || isAdmin());
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == resource.data.role || isAdmin());
+    }
+
+    match /plants/{plantId} {
+      allow read: if true; // Publicly readable as per requirements
+      allow create: if isAuthenticated() && isValidPlant(request.resource.data) && request.resource.data.userEmail == request.auth.token.email;
+      allow update: if isAuthenticated() && isValidPlant(request.resource.data) && (isPlantOwner() || isAdmin());
+      allow delete: if isAuthenticated() && (isPlantOwner() || isAdmin());
+    }
+  }
+}

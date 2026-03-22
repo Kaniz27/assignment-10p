@@ -1,0 +1,48 @@
+{
+  "entities": {
+    "Plant": {
+      "title": "Plant",
+      "description": "Represents a plant in the user's collection",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the plant" },
+        "image": { "type": "string", "format": "uri", "description": "URL to the plant's image" },
+        "name": { "type": "string", "description": "Name of the plant" },
+        "category": { "type": "string", "enum": ["succulent", "fern", "flowering", "tropical", "bonsai", "other"], "description": "Category of the plant" },
+        "description": { "type": "string", "description": "Description of the plant" },
+        "careLevel": { "type": "string", "enum": ["easy", "moderate", "difficult"], "description": "Care level required for the plant" },
+        "wateringFrequency": { "type": "string", "description": "How often the plant needs watering" },
+        "lastWateredDate": { "type": "string", "format": "date", "description": "Date the plant was last watered" },
+        "nextWateringDate": { "type": "string", "format": "date", "description": "Date the plant needs to be watered next" },
+        "healthStatus": { "type": "string", "description": "Current health status of the plant" },
+        "userEmail": { "type": "string", "format": "email", "description": "Email of the user who owns the plant" },
+        "userName": { "type": "string", "description": "Name of the user who owns the plant" },
+        "createdAt": { "type": "number", "description": "Timestamp when the plant record was created" }
+      },
+      "required": ["name", "category", "image", "userEmail", "userName", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User's display name" },
+        "email": { "type": "string", "format": "email", "description": "User's email address" },
+        "photoURL": { "type": "string", "format": "uri", "description": "URL to the user's profile photo" },
+        "role": { "type": "string", "enum": ["user", "admin"], "description": "User's role in the application" }
+      },
+      "required": ["uid", "displayName", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/plants": {
+      "schema": "Plant",
+      "description": "Collection of all plants in the system"
+    },
+    "/users": {
+      "schema": "UserProfile",
+      "description": "Collection of user profile information"
+    }
+  }
+}

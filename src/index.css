@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #10b981;
+  --color-primary-dark: #059669;
+  --color-secondary: #34d399;
+  --color-accent: #f59e0b;
+}
+
+@layer base {
+  body {
+    @apply bg-stone-50 text-stone-900 transition-colors duration-300;
+  }
+  
+  .dark body {
+    @apply bg-stone-950 text-stone-50;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+  
+  .btn-primary {
+    @apply bg-primary text-white hover:bg-primary-dark focus:ring-primary;
+  }
+  
+  .btn-outline {
+    @apply border-2 border-primary text-primary hover:bg-primary hover:text-white focus:ring-primary;
+  }
+  
+  .card {
+    @apply bg-white dark:bg-stone-900 rounded-2xl shadow-md overflow-hidden border border-stone-200 dark:border-stone-800 transition-all duration-300;
+  }
+  
+  .input {
+    @apply w-full px-4 py-2 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all duration-200;
+  }
+}
